@@ -50,6 +50,5 @@ Detailed look into a POST request:
 <img width="1900" height="825" alt="image" src="https://github.com/user-attachments/assets/ccd7038a-c3db-45d7-9008-9667b8f5974c" />
 
 
-## Recommended Mitigation:
-- **Certificate Validation:** The firmware must be updated to enforce strict validation of the SSL/TLS certificate chain against a trusted root CA store.
-- **Certificate Pinning:** Implement public key or certificate pinning for all communications between the physical device and the Meari Technologies backend APIs to explicitly reject arbitrary or self-signed certificates.
+## Mitigation:
+Perform strict chain, validity and hostname checks against a maintained trust store; fail closed without insecure fallback. Consider certificate or public key pinning only with secure rotation and recovery. Independently enforce authentication and authorization on API requests. Regression-test untrusted issuers, hostname mismatch and expiration.
