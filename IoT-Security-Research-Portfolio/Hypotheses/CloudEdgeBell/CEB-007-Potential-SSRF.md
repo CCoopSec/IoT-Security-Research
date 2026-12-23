@@ -8,13 +8,8 @@
 | Product | CloudEdge Bell 24T |
 | Tested firmware | 3.4.1.20230404 |
 | Product reference | [Product information](https://cloudedge.app/bell-24t/) |
-| Evidence status | Hypothesis; no backend request demonstrated |
-| CVE status | Not a CVE submission candidate |
 | Candidate weakness | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) (hypothesis only) |
-| Affected versions | Tested configuration only; others unknown |
-| Remediation | Unknown; no current retest |
 
-> Historical researcher-owned device analysis. This write-up summarizes the original research record, not an independent new reproduction. The original physical sample is no longer operational.
 
 
 ## Hypothesis
