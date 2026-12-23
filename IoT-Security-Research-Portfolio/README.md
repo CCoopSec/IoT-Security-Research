@@ -1,12 +1,12 @@
 # IoT Security Research
 
-Independent research by Chase Cooper into hardware, firmware, wireless, network and cloud security of consumer connected devices.
+Independent research into hardware, firmware, wireless, network and cloud security of consumer connected devices.
 
-This repository documents historical experiments, evidence-supported vulnerability candidates and theoretical research questions. Each finding has a stable internal identifier; these identifiers are not CVE assignments.
+This repository documents experiments and vulnerability PoCs. 
 
 ## Research background
 
-The work builds on the undergraduate research paper *Hardware, RF, and Cloud Vulnerabilities in Consumer IP Cameras* (IEEE HBMSS 2026, Best Student Paper Award, as reported by the researcher). Add the verified publication link and DOI when available.
+Undergraduate research paper *Hardware, RF, and Cloud Vulnerabilities in Consumer IP Cameras* (IEEE HBMSS 2026, Best Student Paper Award). I will add the verified publication link and DOI when available.
 
 ## Findings
 
@@ -23,13 +23,6 @@ The work builds on the undergraduate research paper *Hardware, RF, and Cloud Vul
 | MIC-003 | [Cleartext credential storage](Findings/MerkuryMI-CW051/MIC-003-Cleartext-Credential-Storage.md) | Demonstrated in original notes |
 | MIC-004 | [Embedded cryptographic material](Findings/MerkuryMI-CW051/MIC-004-Embedded-Cryptographic-Material.md) | Candidate; actual credential use uncertain |
 
-## Unverified research hypotheses
-
-- [CEB-H01 — Potential IDOR](Hypotheses/CloudEdgeBell/CEB-H01-Potential-Cross-Account-IDOR.md)
-- [CEB-H02 — Potential SSRF](Hypotheses/CloudEdgeBell/CEB-H02-Potential-SSRF.md)
-
-Neither hypothesis has been validated or is counted among established vulnerabilities. No CVEs are claimed as assigned in this repository.
-
 ## Supporting materials
 
 - [Device research dossiers and additional technical notes](Research/Device-Dossiers.md)
@@ -38,4 +31,4 @@ Neither hypothesis has been validated or is counted among established vulnerabil
 - [Reusable finding template](Research/Finding-Template.md)
 - Tools: retain existing AccessPoint.sh, mitmToJSON.py and pcapParser.py in the original Tools directory after reviewing dependencies, sensitive output and intended usage.
 
-All tested hardware was researcher-owned. Cloud or third-party testing requires appropriate authorization. Public materials exclude credentials, reusable captured payloads, private media and raw sensitive dumps. The original camera and doorbell samples are now non-operational; historical results are not evidence about current production versions.
+All tested hardware is researcher-owned. Cloud or third-party testing requires appropriate authorization, so the SSRF and IDOR hypothesis cannot be further tested without getting authorization for testing cloud infrastructure (SSRF) or purchasing another device (IDOR).
