@@ -43,10 +43,11 @@ Necessities:
 	- **Result:** Decrypted HTTPS traffic originating from and destined to the doorbell is fully visible and editable in the proxy.
 
 Showcase of the captured flows using mitmproxy:
-<img width="977" height="349" alt="image" src="https://github.com/user-attachments/assets/36af1385-8fb0-424c-8392-84eeeb4e0fbc" />
+<img width="1905" height="701" alt="image" src="https://github.com/user-attachments/assets/442f22a7-2041-4545-a485-a32f5dc7f15f" />
+
 
 Detailed look into a POST request:
-<img width="987" height="427" alt="image" src="https://github.com/user-attachments/assets/7b3a9e9b-8749-484e-9513-ce548434c0d4" />
+<img width="1900" height="825" alt="image" src="https://github.com/user-attachments/assets/ccd7038a-c3db-45d7-9008-9667b8f5974c" />
 
 
 ## Recommended Mitigation:
