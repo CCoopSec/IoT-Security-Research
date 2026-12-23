@@ -12,6 +12,6 @@ Suggested migration map:
 - RFSignalExploit → CEB-006
 - FaultInjection → MIC-001 and MIC-002
 - FirmwareExtraction → MIC-003 and MIC-004
-- New hypothesis → CEB-H02
+- New hypothesis → CEB-007
 
 Before deleting redundant Markdown, preserve originals privately and review existing Git history for exposed secrets. Keep original tools and unrelated content intact. Review status and attribution against the source records before public release; a draft package is not an advisory or CVE assignment.
