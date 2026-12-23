@@ -9,7 +9,7 @@
 | Tested firmware | 3.4.1.20230404 |
 | Product page | [Product information](https://cloudedge.app/bell-24t/) |
 | CVE status | Not assigned; submitted |
-| Candidate weakness | [CWE-295](https://cwe.mitre.org/data/definitions/295.html) |
+| Weakness | [CWE-295](https://cwe.mitre.org/data/definitions/295.html) |
 
 
 ## Summary
