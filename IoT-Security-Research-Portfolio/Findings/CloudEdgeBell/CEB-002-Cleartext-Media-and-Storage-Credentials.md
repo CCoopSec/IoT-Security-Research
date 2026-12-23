@@ -9,7 +9,7 @@
 | Tested firmware | 3.4.1.20230404 |
 | Product reference | [Product information](https://cloudedge.app/bell-24t/) |
 | CVE status | Not assigned; submitted |
-| Candidate weakness | [CWE-319](https://cwe.mitre.org/data/definitions/319.html) |
+| Weakness | [CWE-319](https://cwe.mitre.org/data/definitions/319.html) |
 
 ## Summary
 Event-associated traffic from the Bell 24T uses unencrypted HTTP to transfer image data and temporary authentication material associated with cloud object storage service (OSS) bucket. The original record identifies an x-oss-security-token header and Base64-encoded callback metadata. Base64 provides no confidentiality.
