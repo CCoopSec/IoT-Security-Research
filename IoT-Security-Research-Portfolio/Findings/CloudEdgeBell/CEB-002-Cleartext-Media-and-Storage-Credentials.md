@@ -42,8 +42,6 @@ Because this transport layer lacks encryption, transmissions can be intercepted.
 6. **Extract Token:** Inspect the request headers to locate the cleartext `x-oss-security-token` header, which contains the valid STS credentials. Decode the Base64-encoded `x-oss-callback` header to expose the associated userID, deviceID, and event metadata.
 7. **Note:** The firmware incorrectly *tags* the image payload with a `Content-Type: application/json` header, which the backend currently accepts without proper MIME-type enforcement.
 
-<img width="943" height="674" alt="image" src="https://github.com/user-attachments/assets/3c025980-bded-4060-a47e-8ff27d5c70b4" />
-
 <img width="688" height="77" alt="image" src="https://github.com/user-attachments/assets/986c151a-4026-4a5b-b317-987857d8bf02" />
 
 
