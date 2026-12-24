@@ -2,70 +2,196 @@
 
 | Field | Details |
 |---|---|
-| Research ID | CEB-H02 |
+| Research ID | CEB-007 |
 | Researcher | Chase Cooper |
 | Vendor | Meari Technologies (reported attribution) |
 | Product | CloudEdge Bell 24T |
 | Tested firmware | 3.4.1.20230404 |
 | Product reference | [Product information](https://cloudedge.app/bell-24t/) |
-| Candidate weakness | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) (hypothesis only) |
+| Candidate weakness | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) |
+| Verification status | Theoretical / Unconfirmed |
+| CVE status | Not submitted |
+| Remediation status | Unknown |
 
 
-## 1. Executive Summary
-Motion-event media uploads to cloud Object Storage Services (OSS) occur over unencrypted HTTP (port 80) and incorporate a client-supplied **`x-oss-callback`** header containing Base64-encoded callback metadata alongside cleartext Security Token Service (STS) credentials.
+## Summary
+Analysis of the CloudEdge Bell 24T identified an event-media upload architecture utilizing cloud Object Storage Services (OSS) over unencrypted HTTP (TCP/80). Observed upload requests contained temporary Security Token Service (STS) authentication material alongside an `x-oss-callback` header containing Base64-encoded structured callback metadata.
 
-Because the upload architecture relies on a caller-constructed callback specification, it introduces a **Server-Side Request Forgery (SSRF) hypothesis (CWE-918)**: if the OSS service or downstream cloud media ingestion worker dereferences the callback URL without strict destination allowlisting and IP/redirect validation, an attacker capable of intercepting or forging upload requests could coerce the backend into issuing arbitrary outbound HTTP requests.
+The presence of client-supplied callback destination information introduces a potential Server-Side Request Forgery (SSRF) vulnerability if the cloud infrastructure processes these destinations without sufficient authorization, destination validation, or outbound network restrictions.
 
-**Scope Note:** This report documents the observed technical mechanism and requests vendor-side verification. No unauthorized probes against internal networks, cloud metadata endpoints, or third-party hosts were conducted, and no confirmed internal egress or credential compromise is claimed.
+Although the callback metadata exposure was observed during controlled experimentation, arbitrary server-side request initiation was not demonstrated. This report documents a theoretical vulnerability derived from the observed architecture rather than a confirmed SSRF vulnerability.
 
 
-## 2. Observed Technical Mechanism & Architecture
-Analysis of device-to-cloud media upload traffic identified the following data flow:
+## Affected Component
+The potentially affected components include:
 
-1. **Trigger:** Motion detection initiates a media upload from the CloudEdge Bell 24T to the configured cloud Object Storage Service (OSS) endpoint.
-2. **Transport:** Upload traffic is transmitted over **unencrypted HTTP (TCP/80)**, exposing headers and payload contents to network-level interception and tampering.
-3. **Callback Header (`x-oss-callback`):** The HTTP upload request includes an `x-oss-callback` header carrying a **Base64-encoded JSON/structured payload** specifying:
-   - A target callback URL
-   - Device and account identifiers (`userID`, `deviceID`)
-   - Motion/event metadata
-4. **Authentication Context:** Requests observed in transit additionally exposed cleartext STS security tokens and utilized hardware identifiers with custom HMAC-based API headers.
+- Cloud Object Storage Service upload infrastructure.
+- Server-side callback processing mechanisms.
+- Cloud media ingestion and event-processing services.
+- Backend outbound request validation and network access controls.
 
-### Relationship to Adjacent Findings
-- **CEB-002 (Callback Metadata Exposure):** Documents the interception of the `x-oss-callback` header, decoded metadata fields, and cleartext STS tokens over HTTP/80.
-- **CEB-003 (Media Integrity):** Addresses integrity gaps in uploaded media handling that compound risk if callback validation and object verification are decoupled.
+The specific backend component responsible for processing the callback remains unidentified.
 
----
 
-## 3. Threat Model & Attack Hypothesis (CWE-918)
-If the OSS callback service or cloud API gateway trusts the URL embedded inside the client-built `x-oss-callback` header, two primary failure modes arise:
+## Observed Technical Mechanism
+During network analysis of the doorbell's motion-event media pipeline, the following architectural characteristics were identified:
 
-- **Direct Callback Manipulation (MitM / Token Abuse):** An attacker on the local path (exploiting plaintext HTTP/80) or holding intercepted STS credentials could modify or replay an upload request with a substituted Base64-encoded `x-oss-callback` destination.
-- **Backend Egress Coercion:** Upon completing the object upload, the OSS server initiates an HTTP POST callback directly from cloud infrastructure to the specified URL. Without strict post-resolution egress controls, this request could target:
-  - Internal RFC1918 or VPC-local services
-  - Cloud instance metadata services (e.g., `169.254.169.254`)
-  - Third-party hosts using the vendor's IP reputation and network context
 
-*Crucial Distinction:* Client-side observation confirms that the callback URL is present in plaintext/Base64 on the wire; it does **not** by itself prove that the OSS backend accepts arbitrary unallowlisted callback hosts.
+### Event-Media Upload
+Motion detection initiates the transfer of event-associated media from the physical doorbell to the configured cloud Object Storage Service.
 
----
+### Transport Layer
+The observed media upload traffic utilizes unencrypted HTTP, exposing request headers, authentication material, and media contents to parties capable of observing the communication path.
 
-## 4. Authorized Verification Methodology
-Because responsible testing prohibits probing unowned internal or third-party infrastructure, Meari Technologies / CloudEdge engineering should validate this condition internally using the following steps:
+### Callback Metadata
+Observed upload requests contain an `x-oss-callback` header carrying Base64-encoded structured metadata associated with event processing.
 
-1. **Static/Schema Audit:** Inspect the OSS bucket/upload policy and backend callback parser to determine whether `callbackUrl` (or equivalent fields inside `x-oss-callback`) is accepted from the client or overwritten server-side via signed policy conditions.
-2. **Controlled Out-of-Band (OAST) Test:** Using an authorized staging bucket and a dedicated, time-boxed listener domain, submit a test upload with a modified Base64-encoded `x-oss-callback` URL.
-3. **Egress Verification Criteria:** The vulnerability is **confirmed** if backend/OSS server egress logs (distinct from the test device, mobile app, or proxy IP) initiate an outbound connection to the unallowlisted listener.
+The original research identified callback destination information alongside:
 
----
+- Device identifiers.
+- Account identifiers.
+- Motion-event metadata.
+- Event-processing information.
 
-## 5. Specific Engineering Questions
-1. Does the OSS policy enforce an exact-match or strict host-allowlist restriction on the `x-oss-callback` `callbackUrl` field, or is the client-supplied value dereferenced directly?
-2. Are DNS resolution pinning and redirect re-validation applied to outbound callback workers to prevent DNS rebinding and open-redirect bypasses?
-3. Are legacy endpoints still accepting HTTP (port 80) uploads from firmware `3.4.1.20230404`, or has TLS been enforced server-side with older STS tokens revoked?
+Base64 encoding does not provide confidentiality, integrity, or authenticity.
 
----
+### Authentication Context
+Temporary STS authentication material was observed in the media upload traffic. Separate API analysis also identified device identifiers and custom authentication-related request headers.
 
-## 6. Recommended Mitigations
-- **Eliminate Client-Controlled Callback URLs:** Move callback routing entirely server-side using event notifications (e.g., native OSS bucket event triggers to an internal queue/function) rather than trusting client-supplied `x-oss-callback` destinations.
-- **Strict Egress & Allowlist Enforcement:** If outbound webhooks are required, validate destination hosts against an explicit allowlist **after** DNS resolution, block RFC1918/loopback/link-local/metadata IP ranges, and disable or re-validate HTTP redirects.
-- **Enforce Transport Security:** Deprecate plaintext HTTP (port 80) for all media uploads and API calls; require TLS 1.2+ with certificate validation and migrate away from exposing reusable STS tokens on the wire.
+Whether these authentication mechanisms cryptographically bind the callback destination to an authorized upload policy remains unknown.
+
+## Potential Root Cause
+
+The hypothesized root cause is insufficient server-side validation of client-supplied callback destinations within the cloud media-processing architecture.
+
+If callback destinations are accepted without independently enforcing an authorized destination policy, the backend may initiate outbound requests that exceed the intended trust boundary of the media upload service.
+
+Potential contributing weaknesses include:
+
+- Excessive trust in client-supplied callback metadata.
+- Insufficient binding between upload authorization and callback configuration.
+- Inadequate outbound network access controls.
+- Insufficient destination and redirect validation.
+- Lack of separation between publicly accessible ingestion services and internal cloud infrastructure.
+
+These conditions remain hypothetical because the backend implementation, storage policies, and internal network architecture were not available for inspection.
+
+## Threat Model
+
+The theoretical attack scenario assumes the following conditions:
+
+- A party possesses the ability to influence the affected media upload communication.
+- The callback metadata is not adequately protected against unauthorized modification.
+- The backend processes caller-influenced callback destinations.
+- Server-side authorization and outbound network restrictions are insufficient.
+
+The observed plaintext transport increases exposure of the upload architecture, but does not independently establish that unauthorized callback destinations would be accepted.
+
+## Validation Methodology
+
+### Equipment and Research Environment
+
+- Researcher-owned CloudEdge Bell 24T.
+- Isolated wireless research environment.
+- Raspberry Pi network analysis platform.
+- mitmproxy.
+- Wireshark or equivalent packet analysis software.
+- Previously recorded device-to-cloud communication captures.
+
+### Historical Analysis
+
+The original research consisted of examining device-generated media upload traffic and correlating observed requests with physical motion events.
+
+Analysis focused on:
+
+1. Identifying the transport protocol utilized by the media upload service.
+2. Identifying authentication-related request metadata.
+3. Examining the structure and encoding of callback metadata.
+4. Evaluating the trust boundary between device-generated upload requests and server-side event processing.
+5. Identifying potential security implications associated with caller-influenced callback configuration.
+
+### Vendor-Side Verification
+
+Confirmation of this hypothesis requires authorized access to the backend infrastructure or a dedicated staging environment.
+
+Further verification should establish:
+
+- Whether the callback destination is controlled by the client or configured independently by the server.
+- Whether upload authorization binds the callback destination to an approved policy.
+- Whether outbound callback requests are subject to destination allowlisting and network restrictions.
+- Whether requests originate from the OSS service, a downstream processing worker, or another component.
+- Whether unauthorized callback destinations are rejected without initiating outbound communication.
+
+No unauthorized testing of internal services, cloud metadata infrastructure, or third-party systems was conducted.
+
+<img width="1060" height="752" alt="image" src="https://github.com/user-attachments/assets/ff3792c7-14af-4a02-8828-58150f56a7ca" />
+
+## Results
+
+| Observation | Result |
+|---|---|
+| Unencrypted media upload traffic | Observed |
+| Presence of `x-oss-callback` metadata | Observed |
+| Base64-encoded callback information | Observed |
+| Cleartext STS authentication material | Observed |
+| Backend acceptance of unauthorized callback destinations | Unverified |
+| Server-side request initiation to an unauthorized destination | Unverified |
+| Internal cloud service accessibility | Unverified |
+| Cloud credential compromise | Not demonstrated |
+
+The research establishes the presence of an exposed callback-based media upload mechanism. It does not establish that this mechanism permits arbitrary server-side requests.
+
+## Potential Impact
+
+If the hypothesized destination-validation weakness exists, the cloud media-processing infrastructure could potentially initiate network requests outside its intended operational scope.
+
+Depending on the backend's network placement, privileges, request capabilities, and egress restrictions, theoretical consequences include:
+
+- Unauthorized server-originated network communication.
+- Exposure of internal cloud services.
+- Violation of network segmentation and service trust boundaries.
+- Abuse of backend infrastructure for unintended outbound communication.
+- Exposure of sensitive infrastructure information.
+
+These consequences are conditional and were not demonstrated during the original research.
+
+The potential impact must not be interpreted as confirmation of internal network compromise, cloud account takeover, or credential theft.
+
+
+## Relationship to Other Findings
+
+- **CEB-002 — Cleartext Transmission of Event Media and Storage Credentials:** Documents the exposure of media upload traffic, callback metadata, and temporary authentication material over unencrypted HTTP.
+- **CEB-003 — Cloud Media Integrity and File Validation Weaknesses:** Documents potential weaknesses affecting the authenticity and validation of uploaded event media.
+
+
+## Mitigations
+
+**Server-Side Callback Configuration**
+- Where possible, remove client control over callback destinations. Maintain event-processing destinations within trusted server-side configuration or use native object-storage event notification mechanisms.
+
+**Callback Policy Enforcement**
+- Cryptographically bind callback configuration to the authorized upload operation and reject destinations outside the intended service policy.
+
+**Destination Validation**
+- Enforce explicit destination allowlists, validate resolved network addresses, and apply consistent destination restrictions throughout the request lifecycle, including redirect handling.
+
+**Network Egress Restrictions**
+- Restrict callback-processing infrastructure to the minimum network destinations required for its intended functionality.
+- Separate public-facing media ingestion components from sensitive internal services and administrative infrastructure.
+
+**Transport Security**
+- Require authenticated TLS for all device-to-cloud media transfers. Protect temporary authentication material in transit and apply least-privilege credential policies.
+
+**Monitoring and Auditing**
+- Maintain appropriate logging of callback requests, destination-validation failures, unusual outbound communication, and upload-policy violations.
+
+
+
+## Conclusion
+
+The observed callback-based media upload architecture presents a security-relevant research question concerning the validation of caller-influenced callback destinations.
+
+Further authorized backend verification is required to determine whether this mechanism constitutes an exploitable instance of CWE-918.
+
+This finding remains classified as a theoretical vulnerability and is not currently a candidate for CVE submission.
+
