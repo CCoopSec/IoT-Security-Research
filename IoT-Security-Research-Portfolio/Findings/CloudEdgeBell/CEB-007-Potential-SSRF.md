@@ -12,9 +12,9 @@
 
 
 ## 1. Executive Summary
-During authorized laboratory analysis of the CloudEdge Bell 24T (`3.4.1.20230404`), traffic interception revealed that motion-event media uploads to cloud Object Storage Services (OSS) occur over unencrypted HTTP (port 80) and incorporate a client-supplied **`x-oss-callback`** header containing Base64-encoded callback metadata alongside cleartext Security Token Service (STS) credentials.
+Motion-event media uploads to cloud Object Storage Services (OSS) occur over unencrypted HTTP (port 80) and incorporate a client-supplied **`x-oss-callback`** header containing Base64-encoded callback metadata alongside cleartext Security Token Service (STS) credentials.
 
-Because the upload architecture relies on a caller-constructed callback specification, it introduces a credible **Server-Side Request Forgery (SSRF) hypothesis (CWE-918)**: if the OSS service or downstream cloud ingestion worker dereferences the callback URL without strict destination allowlisting and IP/redirect validation, an attacker capable of intercepting or forging upload requests could coerce the backend into issuing arbitrary outbound HTTP requests.
+Because the upload architecture relies on a caller-constructed callback specification, it introduces a **Server-Side Request Forgery (SSRF) hypothesis (CWE-918)**: if the OSS service or downstream cloud media ingestion worker dereferences the callback URL without strict destination allowlisting and IP/redirect validation, an attacker capable of intercepting or forging upload requests could coerce the backend into issuing arbitrary outbound HTTP requests.
 
 **Scope Note:** This report documents the observed technical mechanism and requests vendor-side verification. No unauthorized probes against internal networks, cloud metadata endpoints, or third-party hosts were conducted, and no confirmed internal egress or credential compromise is claimed.
 
