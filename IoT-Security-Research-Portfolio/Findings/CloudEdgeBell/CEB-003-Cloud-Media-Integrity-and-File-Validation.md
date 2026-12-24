@@ -15,12 +15,7 @@
 ## Summary
 Event-related image data could be modified in transit and that the upload endpoint accepted altered media or non-image content. It also describes a mismatch between the image payload and declared Content-Type of application/json.
 
-These observations concern authenticity and input handling, rather than transport confidentiality alone. A storage system may legitimately accept arbitrary bytes; an unexpected MIME type is not proof of remote code execution or dangerous file processing.
-
 
 
 ## Mitigation
 Authenticate event metadata and associated media hashes, use strict supported format and size policies, safely decode and validate actual file content, and isolate untrusted object serving from executable contexts. Apply authenticated TLS and least-privilege access.
-
-## Disclosure
-Consider separate submission only if evidence shows an independently fixable application-level weakness with security impact. Review ImproperFileUpload screenshots and classify each by the stage it actually establishes.
