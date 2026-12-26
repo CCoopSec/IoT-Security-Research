@@ -10,11 +10,8 @@
 | Product reference | [Product information](https://support.merkurysmart.com/hc/en-us/sections/15793498596507-CW051-Indoor-Smart-Camera) |
 | Evidence status | Embedded certificates and RSA key-like material reported; use and scope unverified |
 | CVE status | Not assigned; verify private key and authentication use |
-| Candidate weakness | [CWE-798](https://cwe.mitre.org/data/definitions/798.html) (conditional) |
-| Affected versions | Tested configuration only; others unknown |
-| Remediation | Unknown; no current retest |
+| Candidate weakness | [CWE-798](https://cwe.mitre.org/data/definitions/798.html) |
 
-> Historical researcher-owned device analysis. This write-up summarizes the original research record, not an independent new reproduction. The original physical sample is no longer operational.
 
 
 ## Summary
