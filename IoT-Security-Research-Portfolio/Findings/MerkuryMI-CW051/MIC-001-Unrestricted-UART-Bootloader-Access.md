@@ -13,9 +13,7 @@
 
 
 ## Summary
-The Merkury MI-CW051 IP Camera exposes active diagnostic hardware interfaces (UART) and unprotected SPI flash memory traces on its PCB. Due to a lack of physical obfuscation and hardware-level anti-tamper mechanisms, an attacker with physical access can execute a timing-based fault injection attack against the SPI flash chip. This physical disruption targets U-Boot during the boot sequence, forcing a read error that interrupts the kernel load process. The bootloader bypasses normal access controls and bootdelay restrictions, dropping the attacker into an unrestricted U-Boot menu console.
-
-The Merkury CW051 boot sequence contains a U-Boot environment with a bootdelay=1 configuration. Sending a keystroke during the boot delay interrupted the automatic startup and provided access to the bootloader menu console. The bootargs environment variable was subsequently modified to change the kernel initialization behavior. Appending init=/bin/sh caused the system to initialize a shell instead of its normal init process, resulting in privileged shell access.
+The Merkury MI-CW051 IP Camera exposes active diagnostic hardware interfaces (UART) and unprotected SPI flash memory traces on its PCB. Due to a lack of physical obfuscation and hardware-level anti-tamper mechanisms, an attacker with physical access can disrupt U-Boot during the boot sequence by sending a keystroke during the boot delay which provided access to the bootloader menu console. The bootargs environment variable was then modified to change the kernel initialization behavior. Appending init=/bin/sh caused the system to initialize a privileged shell instead of its normal init process.
 
 
 ## Impact
