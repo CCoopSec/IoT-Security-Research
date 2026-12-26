@@ -48,6 +48,6 @@ An attacker who extracts these cryptographic assets can bypass implemented certi
 
 ## Mitigations
 Cryptographic keys should be generated dynamically or stored securely within hardware enclaves (TPM/TEE), while storage partitions containing sensitive configurations must be encrypted at rest.
-1. **Eliminate Hardcoded Cryptographic Assets:** Remove static RSA private keys and certificates from vendor application source code. Devices should receive unique certificates provisioned during manufacturing or through secure automated enrollment mechanisms (e.g., EST/SCEP).
+1. **Eliminate Hardcoded Cryptographic Assets:** Devices should receive unique certificates provisioned during manufacturing or through secure automated enrollment mechanisms (e.g., EST/SCEP).
 2. **Encrypted Storage Partitions:** Implement disk-level encryption (such as LUKS or encrypted MTD blocks) for all non-volatile memory partitions storing configuration files or sensitive tokens.
 3. **Hardware Secure Enclaves / TPM:** Store device private keys within a hardware Root of Trust or secure enclave that prevents key extraction even when physical access and memory dumping occur.
