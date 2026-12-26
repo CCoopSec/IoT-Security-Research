@@ -40,6 +40,8 @@ An attacker who extracts these cryptographic assets can bypass implemented certi
 ## Results
 RSA private keys and X.509 certificates are compiled directly into proprietary binaries inside SquashFS partitions.
 
+<img width="471" height="1002" alt="image" src="https://github.com/user-attachments/assets/57ff1138-4562-4b8b-8d6a-356d4ba81908" />
+
 
 #### Mitigations
 Cryptographic keys should be generated dynamically or stored securely within hardware enclaves (TPM/TEE), while storage partitions containing sensitive configurations must be encrypted at rest. Executable binaries should never contain hardcoded cryptographic credentials.
