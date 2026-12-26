@@ -4,15 +4,12 @@
 |---|---|
 | Research ID | MIC-002 |
 | Researcher | Chase Cooper |
-| Vendor | Merkury Innovations (reported attribution) |
+| Vendor | Merkury Innovations |
 | Product | Merkury MI-CW051 IP Camera |
 | Tested firmware | 3.0.0.086 |
 | Product reference | [Product information](https://support.merkurysmart.com/hc/en-us/sections/15793498596507-CW051-Indoor-Smart-Camera) |
 | Evidence status | Read fault and unrestricted console reported |
-| CVE status | Not assigned; assess independence from MIC-001 |
-| Candidate weakness | [CWE-755](https://cwe.mitre.org/data/definitions/755.html) (candidate); not CWE-1332 unless instruction skipping is proven |
-| Affected versions | Tested configuration only; others unknown |
-| Remediation | Unknown; no current retest |
+| Candidate weakness | [CWE-755](https://cwe.mitre.org/data/definitions/755.html) |
 
 
 ## Summary
@@ -21,6 +18,9 @@ The Merkury MI-CW051 IP Camera exposes active, unauthenticated diagnostic hardwa
 
 ## Root Cause
 The SoC does not implement a hardware-backed Secure Boot chain and fails to properly handle physical read disruptions from the SPI NOR Flash (ZBIT ZB25VQ64). When memory access is interrupted, the bootloader defaults to an insecure, open console state rather than halting execution.
+
+
+<img width="962" height="911" alt="image" src="https://github.com/user-attachments/assets/a22f78e8-9475-4108-8053-c9a06af2161b" />
 
 
 ## Impact 
