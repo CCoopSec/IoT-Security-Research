@@ -4,12 +4,12 @@
 |---|---|
 | Research ID | MIC-001 |
 | Researcher | Chase Cooper |
-| Vendor | Merkury Innovations (reported attribution) |
+| Vendor | Merkury Innovations |
 | Product | Merkury MI-CW051 IP Camera |
 | Tested firmware | 3.0.0.086 |
 | Product reference | [Product information](https://support.merkurysmart.com/hc/en-us/sections/15793498596507-CW051-Indoor-Smart-Camera) |
 | CVE status | Not assigned; submitted |
-| Weaknesses | [CWE-306](https://cwe.mitre.org/data/definitions/306.html) ; CWE-1191 only if on-chip debug access is proven |
+| Weaknesses | [CWE-306](https://cwe.mitre.org/data/definitions/306.html) ; [CWE-1191](https://cwe.mitre.org/data/definitions/1191.html) |
 
 
 ## Summary
